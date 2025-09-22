@@ -1,4 +1,5 @@
 'use client';
+
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Delivery, Profile } from '@/types';
 import { Activity, Users, CheckCircle, Truck, AlertCircle, LogOut, ChevronDown } from 'lucide-react';
@@ -18,8 +19,13 @@ export default function AgentDashboard() {
     const [showStatusModal, setShowStatusModal] = useState(false);
     const [deliveryFilters, setDeliveryFilters] = useState({ status: '', search: '' });
     const [activeTab, setActiveTab] = useState('overview');
+    const [profileSubTab, setProfileSubTab] = useState('personal');
     const [showAvatarDropdown, setShowAvatarDropdown] = useState(false);
     const [locationComment, setLocationComment] = useState('');
+    const [isUpdatingLocation, setIsUpdatingLocation] = useState(false);
+    const [oldPassword, setOldPassword] = useState('');
+    const [newPassword, setNewPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
     const avatarRef = useRef<HTMLDivElement>(null);
 
     const fetchDeliveries = useCallback(() => {
@@ -90,33 +96,60 @@ export default function AgentDashboard() {
     };
 
     const handleUpdateLocation = (deliveryId: string, comment: string) => {
+        setIsUpdatingLocation(true);
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    const newLocation = `${position.coords.latitude}, ${position.coords.longitude}`;
-                    setDeliveries(deliveries.map(d => {
-                        if (d.id === deliveryId) {
-                            const updates = [...(d.updates || [])];
-                            updates.push({
-                                timestamp: new Date(),
-                                location: newLocation,
-                                comment: comment || 'Location updated',
-                            });
-                            return { ...d, delivery_location: newLocation, updates };
-                        }
-                        return d;
-                    }));
-                    setShowLocationModal(false);
-                    setLocationComment('');
-                    toast.success('Location updated successfully!');
+                async (position) => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    try {
+                        const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1`);
+                        const data = await response.json();
+                        const newLocation = data.display_name || `${lat}, ${lon}`;
+                        setDeliveries(deliveries.map(d => {
+                            if (d.id === deliveryId) {
+                                const updates = [...(d.updates || [])];
+                                updates.push({
+                                    timestamp: new Date(),
+                                    location: newLocation,
+                                    comment: comment || 'Location updated',
+                                });
+                                return { ...d, delivery_location: newLocation, updates };
+                            }
+                            return d;
+                        }));
+                        setShowLocationModal(false);
+                        setLocationComment('');
+                        toast.success('Location updated successfully!');
+                    } catch (error) {
+                        toast.error('Error fetching location address.');
+                        console.log(error)
+                    } finally {
+                        setIsUpdatingLocation(false);
+                    }
                 },
                 (error) => {
                     toast.error(`Error getting location: ${error.message}`);
+                    setIsUpdatingLocation(false);
                 }
             );
         } else {
             toast.error('Geolocation is not supported by this browser.');
+            setIsUpdatingLocation(false);
         }
+    };
+
+    const handleChangePassword = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (newPassword !== confirmPassword) {
+            toast.error('New passwords do not match');
+            return;
+        }
+        // Mock password change logic
+        toast.success('Password changed successfully!');
+        setOldPassword('');
+        setNewPassword('');
+        setConfirmPassword('');
     };
 
     const filteredDeliveries = deliveries.filter(d => {
@@ -128,6 +161,13 @@ export default function AgentDashboard() {
         { id: 'overview', label: 'Overview', icon: Activity },
         { id: 'deliveries', label: 'My Deliveries', icon: Truck },
         { id: 'profile', label: 'Profile', icon: Users },
+    ];
+
+    const profileSubTabs = [
+        { id: 'personal', label: 'Personal Info' },
+        { id: 'documents', label: 'Documents' },
+        { id: 'guarantors', label: 'Guarantors' },
+        { id: 'change-password', label: 'Change Password' },
     ];
 
     return (
@@ -142,7 +182,7 @@ export default function AgentDashboard() {
                                 <button
                                     key={tab.id}
                                     onClick={() => setActiveTab(tab.id)}
-                                    className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors flex items-center ${activeTab === tab.id
+                                    className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors flex items-center cursor-pointer ${activeTab === tab.id
                                             ? 'bg-cyan-500 text-black shadow-md'
                                             : 'text-gray-300 hover:text-cyan-400 hover:bg-gray-600'
                                         }`}
@@ -153,7 +193,7 @@ export default function AgentDashboard() {
                             ))}
                         </div>
                         <button
-                            className="md:hidden text-gray-300 hover:text-cyan-400 focus:outline-none"
+                            className="md:hidden text-gray-300 hover:text-cyan-400 focus:outline-none cursor-pointer"
                             onClick={() => setActiveTab(activeTab === 'mobile-menu' ? 'overview' : 'mobile-menu')}
                         >
                             <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -164,22 +204,23 @@ export default function AgentDashboard() {
                     <div className="relative" ref={avatarRef}>
                         <button
                             onClick={() => setShowAvatarDropdown(!showAvatarDropdown)}
-                            className="flex items-center text-gray-300 hover:text-cyan-400 focus:outline-none"
+                            className="flex items-center text-gray-300 hover:text-cyan-400 focus:outline-none cursor-pointer"
                         >
+                            {currentAgent?.avatar_url && (
+                                <img
+                                    src={currentAgent.avatar_url}
+                                    alt="Avatar"
+                                    className="h-8 w-8 rounded-full mr-2"
+                                />
+                            )}
                             <span className="mr-2">Welcome, {currentAgent?.name}!</span>
                             <ChevronDown className="h-4 w-4" />
                         </button>
                         {showAvatarDropdown && (
                             <div className="absolute right-0 mt-2 w-48 bg-gray-800 border border-gray-700 rounded-lg shadow-lg z-50">
                                 <button
-                                    onClick={() => window.location.href = '/change-password'}
-                                    className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition-colors duration-200"
-                                >
-                                    Change Password
-                                </button>
-                                <button
                                     onClick={() => window.location.href = '/logout'}
-                                    className="w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-gray-700 transition-colors duration-200"
+                                    className="w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-gray-700 transition-colors duration-200 cursor-pointer"
                                 >
                                     <LogOut className="h-4 w-4 inline mr-2" />
                                     Logout
@@ -194,7 +235,7 @@ export default function AgentDashboard() {
                             <button
                                 key={tab.id}
                                 onClick={() => setActiveTab(tab.id)}
-                                className={`w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition-colors ${activeTab === tab.id ? 'bg-cyan-500 text-black' : ''}`}
+                                className={`w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition-colors cursor-pointer ${activeTab === tab.id ? 'bg-cyan-500 text-black' : ''}`}
                             >
                                 <tab.icon className="h-4 w-4 inline mr-2" />
                                 {tab.label}
@@ -347,12 +388,140 @@ export default function AgentDashboard() {
                             <Users className="h-5 w-5 mr-2 text-cyan-400" />
                             My Profile
                         </h2>
-                        <div className="space-y-4">
-                            <p className="text-sm text-gray-300"><strong>Name:</strong> {currentAgent?.name || 'N/A'}</p>
-                            <p className="text-sm text-gray-300"><strong>Email:</strong> {currentAgent?.email || 'N/A'}</p>
-                            <p className="text-sm text-gray-300"><strong>Phone:</strong> {currentAgent?.phone_number || 'N/A'}</p>
-                            <p className="text-sm text-gray-300"><strong>Role:</strong> Agent</p>
+                        <div className="flex space-x-4 mb-6">
+                            {profileSubTabs.map(subTab => (
+                                <button
+                                    key={subTab.id}
+                                    onClick={() => setProfileSubTab(subTab.id)}
+                                    className={`px-4 py-2 rounded-md text-sm font-medium ${profileSubTab === subTab.id ? 'bg-cyan-500 text-black' : 'text-gray-300 hover:bg-gray-700'}`}
+                                >
+                                    {subTab.label}
+                                </button>
+                            ))}
                         </div>
+                        {profileSubTab === 'personal' && (
+                            <div className="space-y-4">
+                                <p className="text-sm text-gray-300"><strong>Name:</strong> {currentAgent?.name || 'N/A'}</p>
+                                <p className="text-sm text-gray-300"><strong>Email:</strong> {currentAgent?.email || 'N/A'}</p>
+                                <p className="text-sm text-gray-300"><strong>Phone:</strong> {currentAgent?.phone_number || 'N/A'}</p>
+                                <p className="text-sm text-gray-300"><strong>Role:</strong> {currentAgent?.role || 'N/A'}</p>
+                                <p className="text-sm text-gray-300"><strong>Gender:</strong> {currentAgent?.gender || 'N/A'}</p>
+                                <p className="text-sm text-gray-300"><strong>Date of Birth:</strong> {currentAgent?.date_of_birth?.toLocaleDateString() || 'N/A'}</p>
+                                <p className="text-sm text-gray-300"><strong>Age:</strong> {currentAgent?.age || 'N/A'}</p>
+                                <p className="text-sm text-gray-300"><strong>Height:</strong> {currentAgent?.height || 'N/A'} cm</p>
+                                <p className="text-sm text-gray-300"><strong>Created At:</strong> {currentAgent?.created_at?.toLocaleDateString() || 'N/A'}</p>
+                            </div>
+                        )}
+                        {profileSubTab === 'documents' && (
+                            <div className="space-y-4">
+                                <div>
+                                    <p className="text-sm font-medium text-gray-400 mb-2">Signature</p>
+                                    {currentAgent?.signature_url ? (
+                                        <img src={currentAgent.signature_url} alt="Signature" className="max-w-xs" />
+                                    ) : (
+                                        <p className="text-sm text-gray-300">No signature available</p>
+                                    )}
+                                </div>
+                                <div>
+                                    <p className="text-sm font-medium text-gray-400 mb-2">Documents</p>
+                                    {currentAgent?.documents_urls && currentAgent.documents_urls.length > 0 ? (
+                                        <ul className="space-y-2">
+                                            {currentAgent.documents_urls.map((url, index) => (
+                                                <li key={index}>
+                                                    <a href={url} target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:underline">
+                                                        Document {index + 1}
+                                                    </a>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    ) : (
+                                        <p className="text-sm text-gray-300">No documents available</p>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                        {profileSubTab === 'guarantors' && (
+                            <div className="space-y-6">
+                                {currentAgent?.guarantors && currentAgent.guarantors.length > 0 ? (
+                                    currentAgent.guarantors.map((guarantor, index) => (
+                                        <div key={index} className="border-b border-gray-700 pb-4">
+                                            <p className="text-sm font-medium text-gray-400 mb-2">Guarantor {index + 1}</p>
+                                            <p className="text-sm text-gray-300"><strong>Name:</strong> {guarantor.name}</p>
+                                            <p className="text-sm text-gray-300"><strong>Phone:</strong> {guarantor.phone}</p>
+                                            <div className="mt-2">
+                                                <p className="text-sm font-medium text-gray-400 mb-1">Signature</p>
+                                                {guarantor.signature_url ? (
+                                                    <img src={guarantor.signature_url} alt={`Guarantor ${index + 1} Signature`} className="max-w-xs" />
+                                                ) : (
+                                                    <p className="text-sm text-gray-300">No signature available</p>
+                                                )}
+                                            </div>
+                                            <div className="mt-2">
+                                                <p className="text-sm font-medium text-gray-400 mb-1">Documents</p>
+                                                {guarantor.documents_urls && guarantor.documents_urls.length > 0 ? (
+                                                    <ul className="space-y-1">
+                                                        {guarantor.documents_urls.map((url, docIndex) => (
+                                                            <li key={docIndex}>
+                                                                <a href={url} target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:underline">
+                                                                    Document {docIndex + 1}
+                                                                </a>
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                ) : (
+                                                    <p className="text-sm text-gray-300">No documents available</p>
+                                                )}
+                                            </div>
+                                        </div>
+                                    ))
+                                ) : (
+                                    <p className="text-sm text-gray-300">No guarantors available</p>
+                                )}
+                            </div>
+                        )}
+                        {profileSubTab === 'change-password' && (
+                            <form onSubmit={handleChangePassword} className="space-y-4">
+                                <div>
+                                    <label htmlFor="oldPassword" className="block text-sm font-medium text-gray-400">Old Password</label>
+                                    <input
+                                        type="password"
+                                        id="oldPassword"
+                                        value={oldPassword}
+                                        onChange={(e) => setOldPassword(e.target.value)}
+                                        className="mt-1 w-full p-2 bg-gray-700 border border-gray-600 rounded text-white"
+                                        required
+                                    />
+                                </div>
+                                <div>
+                                    <label htmlFor="newPassword" className="block text-sm font-medium text-gray-400">New Password</label>
+                                    <input
+                                        type="password"
+                                        id="newPassword"
+                                        value={newPassword}
+                                        onChange={(e) => setNewPassword(e.target.value)}
+                                        className="mt-1 w-full p-2 bg-gray-700 border border-gray-600 rounded text-white"
+                                        required
+                                    />
+                                </div>
+                                <div>
+                                    <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-400">Confirm New Password</label>
+                                    <input
+                                        type="password"
+                                        id="confirmPassword"
+                                        value={confirmPassword}
+                                        onChange={(e) => setConfirmPassword(e.target.value)}
+                                        className="mt-1 w-full p-2 bg-gray-700 border border-gray-600 rounded text-white"
+                                        required
+                                    />
+                                </div>
+                                <button
+                                    type="submit"
+                                    className="w-full bg-cyan-500 hover:bg-cyan-600 text-black px-4 py-2 rounded font-medium cursor-pointer"
+                                >
+                                    Change Password
+                                </button>
+                            </form>
+                        )}
                     </div>
                 )}
             </main>
@@ -381,16 +550,17 @@ export default function AgentDashboard() {
                             />
                             <button
                                 onClick={() => handleUpdateLocation(selectedDelivery.id, locationComment)}
-                                className="w-full bg-cyan-500 hover:bg-cyan-600 text-black px-4 py-2 rounded font-medium"
+                                disabled={isUpdatingLocation}
+                                className={`w-full bg-cyan-500 hover:bg-cyan-600 text-black px-4 py-2 rounded font-medium cursor-pointer ${isUpdatingLocation ? 'opacity-50 cursor-not-allowed' : ''}`}
                             >
-                                Update Location
+                                {isUpdatingLocation ? 'Updating...' : 'Update Location'}
                             </button>
                             <button
                                 onClick={() => {
                                     setShowLocationModal(false);
                                     setLocationComment('');
                                 }}
-                                className="w-full mt-2 bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded"
+                                className="w-full mt-2 bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded cursor-pointer"
                             >
                                 Cancel
                             </button>

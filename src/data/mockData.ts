@@ -1,4 +1,3 @@
-// @/data/mockData.ts
 import { Delivery, Item, Profile } from '@/types';
 
 export const mockItems: Item[] = [
@@ -145,9 +144,29 @@ export const mockProfiles: Profile[] = [
         date_of_birth: new Date('1990-01-01'),
         age: 34,
         height: 180,
-        guarantor_name: 'Jane Doe',
-        guarantor_phone: '098-765-4321',
         created_at: new Date(),
+        signature_url: 'https://example.com/agent_signature_1.jpg',
+        documents_urls: ['https://example.com/agent_doc_1_1.pdf', 'https://example.com/agent_doc_1_2.pdf'],
+        guarantors: [
+            {
+                name: 'Jane Doe',
+                phone: '098-765-4321',
+                signature_url: 'https://example.com/guarantor_signature_1_1.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_1_1_1.pdf', 'https://example.com/guarantor_doc_1_1_2.pdf']
+            },
+            {
+                name: 'Bob Smith',
+                phone: '111-222-3333',
+                signature_url: 'https://example.com/guarantor_signature_1_2.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_1_2_1.pdf', 'https://example.com/guarantor_doc_1_2_2.pdf']
+            },
+            {
+                name: 'Alice Johnson',
+                phone: '444-555-6666',
+                signature_url: 'https://example.com/guarantor_signature_1_3.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_1_3_1.pdf', 'https://example.com/guarantor_doc_1_3_2.pdf']
+            }
+        ]
     },
     {
         id: '2',
@@ -160,9 +179,29 @@ export const mockProfiles: Profile[] = [
         date_of_birth: new Date('1985-05-15'),
         age: 39,
         height: 165,
-        guarantor_name: 'Guardian Admin',
-        guarantor_phone: '444-555-6666',
         created_at: new Date(),
+        signature_url: 'https://example.com/agent_signature_2.jpg',
+        documents_urls: ['https://example.com/agent_doc_2_1.pdf', 'https://example.com/agent_doc_2_2.pdf'],
+        guarantors: [
+            {
+                name: 'Guardian Admin',
+                phone: '444-555-6666',
+                signature_url: 'https://example.com/guarantor_signature_2_1.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_2_1_1.pdf', 'https://example.com/guarantor_doc_2_1_2.pdf']
+            },
+            {
+                name: 'Eve Davis',
+                phone: '777-888-9999',
+                signature_url: 'https://example.com/guarantor_signature_2_2.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_2_2_1.pdf', 'https://example.com/guarantor_doc_2_2_2.pdf']
+            },
+            {
+                name: 'Frank Miller',
+                phone: '000-111-2222',
+                signature_url: 'https://example.com/guarantor_signature_2_3.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_2_3_1.pdf', 'https://example.com/guarantor_doc_2_3_2.pdf']
+            }
+        ]
     },
     {
         id: '3',
@@ -175,9 +214,29 @@ export const mockProfiles: Profile[] = [
         date_of_birth: new Date('1992-08-22'),
         age: 31,
         height: 168,
-        guarantor_name: 'Michael Wilson',
-        guarantor_phone: '555-987-6543',
         created_at: new Date(),
+        signature_url: 'https://example.com/agent_signature_3.jpg',
+        documents_urls: ['https://example.com/agent_doc_3_1.pdf', 'https://example.com/agent_doc_3_2.pdf'],
+        guarantors: [
+            {
+                name: 'Michael Wilson',
+                phone: '555-987-6543',
+                signature_url: 'https://example.com/guarantor_signature_3_1.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_3_1_1.pdf', 'https://example.com/guarantor_doc_3_1_2.pdf']
+            },
+            {
+                name: 'Grace Lee',
+                phone: '333-444-5555',
+                signature_url: 'https://example.com/guarantor_signature_3_2.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_3_2_1.pdf', 'https://example.com/guarantor_doc_3_2_2.pdf']
+            },
+            {
+                name: 'Henry Taylor',
+                phone: '666-777-8888',
+                signature_url: 'https://example.com/guarantor_signature_3_3.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_3_3_1.pdf', 'https://example.com/guarantor_doc_3_3_2.pdf']
+            }
+        ]
     },
     {
         id: '4',
@@ -190,9 +249,29 @@ export const mockProfiles: Profile[] = [
         date_of_birth: new Date('1988-12-10'),
         age: 35,
         height: 182,
-        guarantor_name: 'Lisa Johnson',
-        guarantor_phone: '333-555-7777',
         created_at: new Date(),
+        signature_url: 'https://example.com/agent_signature_4.jpg',
+        documents_urls: ['https://example.com/agent_doc_4_1.pdf', 'https://example.com/agent_doc_4_2.pdf'],
+        guarantors: [
+            {
+                name: 'Lisa Johnson',
+                phone: '333-555-7777',
+                signature_url: 'https://example.com/guarantor_signature_4_1.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_4_1_1.pdf', 'https://example.com/guarantor_doc_4_1_2.pdf']
+            },
+            {
+                name: 'Ian Clark',
+                phone: '999-000-1111',
+                signature_url: 'https://example.com/guarantor_signature_4_2.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_4_2_1.pdf', 'https://example.com/guarantor_doc_4_2_2.pdf']
+            },
+            {
+                name: 'Julia White',
+                phone: '222-333-4444',
+                signature_url: 'https://example.com/guarantor_signature_4_3.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_4_3_1.pdf', 'https://example.com/guarantor_doc_4_3_2.pdf']
+            }
+        ]
     },
     {
         id: '5',
@@ -205,9 +284,29 @@ export const mockProfiles: Profile[] = [
         date_of_birth: new Date('1995-03-15'),
         age: 29,
         height: 160,
-        guarantor_name: 'David Chen',
-        guarantor_phone: '777-999-1111',
         created_at: new Date(),
+        signature_url: 'https://example.com/agent_signature_5.jpg',
+        documents_urls: ['https://example.com/agent_doc_5_1.pdf', 'https://example.com/agent_doc_5_2.pdf'],
+        guarantors: [
+            {
+                name: 'David Chen',
+                phone: '777-999-1111',
+                signature_url: 'https://example.com/guarantor_signature_5_1.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_5_1_1.pdf', 'https://example.com/guarantor_doc_5_1_2.pdf']
+            },
+            {
+                name: 'Kevin Brown',
+                phone: '555-666-7777',
+                signature_url: 'https://example.com/guarantor_signature_5_2.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_5_2_1.pdf', 'https://example.com/guarantor_doc_5_2_2.pdf']
+            },
+            {
+                name: 'Laura Martinez',
+                phone: '888-999-0000',
+                signature_url: 'https://example.com/guarantor_signature_5_3.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_5_3_1.pdf', 'https://example.com/guarantor_doc_5_3_2.pdf']
+            }
+        ]
     },
     {
         id: '6',
@@ -220,9 +319,29 @@ export const mockProfiles: Profile[] = [
         date_of_birth: new Date('1991-07-30'),
         age: 32,
         height: 178,
-        guarantor_name: 'Amy Brown',
-        guarantor_phone: '222-444-6666',
         created_at: new Date(),
+        signature_url: 'https://example.com/agent_signature_6.jpg',
+        documents_urls: ['https://example.com/agent_doc_6_1.pdf', 'https://example.com/agent_doc_6_2.pdf'],
+        guarantors: [
+            {
+                name: 'Amy Brown',
+                phone: '222-444-6666',
+                signature_url: 'https://example.com/guarantor_signature_6_1.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_6_1_1.pdf', 'https://example.com/guarantor_doc_6_1_2.pdf']
+            },
+            {
+                name: 'Mark Davis',
+                phone: '111-222-3333',
+                signature_url: 'https://example.com/guarantor_signature_6_2.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_6_2_1.pdf', 'https://example.com/guarantor_doc_6_2_2.pdf']
+            },
+            {
+                name: 'Nancy Wilson',
+                phone: '444-555-6666',
+                signature_url: 'https://example.com/guarantor_signature_6_3.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_6_3_1.pdf', 'https://example.com/guarantor_doc_6_3_2.pdf']
+            }
+        ]
     },
     {
         id: '7',
@@ -235,9 +354,29 @@ export const mockProfiles: Profile[] = [
         date_of_birth: new Date('1993-11-20'),
         age: 30,
         height: 165,
-        guarantor_name: 'Carlos Garcia',
-        guarantor_phone: '888-000-2222',
         created_at: new Date(),
+        signature_url: 'https://example.com/agent_signature_7.jpg',
+        documents_urls: ['https://example.com/agent_doc_7_1.pdf', 'https://example.com/agent_doc_7_2.pdf'],
+        guarantors: [
+            {
+                name: 'Carlos Garcia',
+                phone: '888-000-2222',
+                signature_url: 'https://example.com/guarantor_signature_7_1.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_7_1_1.pdf', 'https://example.com/guarantor_doc_7_1_2.pdf']
+            },
+            {
+                name: 'Oscar Lee',
+                phone: '777-888-9999',
+                signature_url: 'https://example.com/guarantor_signature_7_2.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_7_2_1.pdf', 'https://example.com/guarantor_doc_7_2_2.pdf']
+            },
+            {
+                name: 'Paula Taylor',
+                phone: '000-111-2222',
+                signature_url: 'https://example.com/guarantor_signature_7_3.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_7_3_1.pdf', 'https://example.com/guarantor_doc_7_3_2.pdf']
+            }
+        ]
     },
     {
         id: '8',
@@ -250,9 +389,29 @@ export const mockProfiles: Profile[] = [
         date_of_birth: new Date('1987-06-08'),
         age: 36,
         height: 175,
-        guarantor_name: 'Susan Kim',
-        guarantor_phone: '444-666-8888',
         created_at: new Date(),
+        signature_url: 'https://example.com/agent_signature_8.jpg',
+        documents_urls: ['https://example.com/agent_doc_8_1.pdf', 'https://example.com/agent_doc_8_2.pdf'],
+        guarantors: [
+            {
+                name: 'Susan Kim',
+                phone: '444-666-8888',
+                signature_url: 'https://example.com/guarantor_signature_8_1.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_8_1_1.pdf', 'https://example.com/guarantor_doc_8_1_2.pdf']
+            },
+            {
+                name: 'Quincy Adams',
+                phone: '333-444-5555',
+                signature_url: 'https://example.com/guarantor_signature_8_2.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_8_2_1.pdf', 'https://example.com/guarantor_doc_8_2_2.pdf']
+            },
+            {
+                name: 'Rachel Green',
+                phone: '666-777-8888',
+                signature_url: 'https://example.com/guarantor_signature_8_3.jpg',
+                documents_urls: ['https://example.com/guarantor_doc_8_3_1.pdf', 'https://example.com/guarantor_doc_8_3_2.pdf']
+            }
+        ]
     }
 ];
 

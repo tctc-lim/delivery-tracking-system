@@ -15,7 +15,7 @@ export function DeliveriesFilters({ filters, onChange }: DeliveriesFiltersProps)
     };
 
     return (
-        <div className="flex space-x-4 mb-4">
+        <div className="flex space-x-4 mb-4 flex-wrap gap-3">
             <div>
                 <label className="block text-sm font-medium mb-1 text-gray-300">Status</label>
                 <select value={filters.status} onChange={handleStatusChange} className="p-2 bg-gray-700 border border-gray-600 rounded text-white">

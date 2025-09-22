@@ -24,6 +24,7 @@ export interface Item {
   color: string;
   size: string;
   description?: string;
+  status?: 'delivered' | 'pending' | 'in-transit';
 }
 
 export interface Profile {
@@ -37,7 +38,19 @@ export interface Profile {
   date_of_birth: Date;
   age: number;
   height: number; // in cm
-  guarantor_name: string;
-  guarantor_phone: string;
   created_at: Date;
+
+  // Legacy single guarantor fields (kept optional for backward compatibility)
+  guarantor_name?: string;
+  guarantor_phone?: string;
+
+  // New, richer profile fields used in mock data
+  signature_url?: string;
+  documents_urls?: string[];
+  guarantors?: Array<{
+    name: string;
+    phone: string;
+    signature_url?: string;
+    documents_urls?: string[];
+  }>;
 }
