@@ -182,16 +182,10 @@ export default function AdminDashboard() {
                             {showDropdown && (
                                 <div className="absolute right-0 mt-2 w-48 bg-gray-800 border border-gray-700 rounded-lg shadow-lg z-50">
                                     <button
-                                        onClick={() => window.location.href = '/admin/user'}
+                                        onClick={() => window.location.href = '/admin/profile'}
                                         className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition-colors duration-200"
                                     >
-                                        My User
-                                    </button>
-                                    <button
-                                        onClick={() => window.location.href = '/admin/change-password'}
-                                        className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition-colors duration-200"
-                                    >
-                                        Change Password
+                                        My Profile
                                     </button>
                                     <button
                                         onClick={() => window.location.href = '/logout'}
