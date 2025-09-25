@@ -9,6 +9,7 @@ import { DeliveryTable } from '@/components/agent/DeliveryTable';
 import { DeliveriesViewModal } from '@/components/DeliveriesViewModal';
 import { DeliveriesFilters } from '@/components/DeliveriesFilters';
 import { DeliveryStatusUpdateModal } from '@/components/agent/DeliveryStatusUpdateModal';
+import Image from 'next/image';
 
 export default function AgentDashboard() {
     const [deliveries, setDeliveries] = useState<Delivery[]>([]);
@@ -154,7 +155,7 @@ export default function AgentDashboard() {
 
     const filteredDeliveries = deliveries.filter(d => {
         return (!deliveryFilters.status || d.status === deliveryFilters.status) &&
-               (!deliveryFilters.search || d.item_name.toLowerCase().includes(deliveryFilters.search.toLowerCase()));
+            (!deliveryFilters.search || d.item_name.toLowerCase().includes(deliveryFilters.search.toLowerCase()));
     });
 
     const tabs = [
@@ -183,8 +184,8 @@ export default function AgentDashboard() {
                                     key={tab.id}
                                     onClick={() => setActiveTab(tab.id)}
                                     className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors flex items-center cursor-pointer ${activeTab === tab.id
-                                            ? 'bg-cyan-500 text-black shadow-md'
-                                            : 'text-gray-300 hover:text-cyan-400 hover:bg-gray-600'
+                                        ? 'bg-cyan-500 text-black shadow-md'
+                                        : 'text-gray-300 hover:text-cyan-400 hover:bg-gray-600'
                                         }`}
                                 >
                                     <tab.icon className="h-4 w-4 mr-1" />
@@ -207,7 +208,9 @@ export default function AgentDashboard() {
                             className="flex items-center text-gray-300 hover:text-cyan-400 focus:outline-none cursor-pointer"
                         >
                             {currentAgent?.avatar_url && (
-                                <img
+                                <Image
+                                    width={100}
+                                    height={100}
                                     src={currentAgent.avatar_url}
                                     alt="Avatar"
                                     className="h-8 w-8 rounded-full mr-2"
@@ -417,7 +420,12 @@ export default function AgentDashboard() {
                                 <div>
                                     <p className="text-sm font-medium text-gray-400 mb-2">Signature</p>
                                     {currentAgent?.signature_url ? (
-                                        <img src={currentAgent.signature_url} alt="Signature" className="max-w-xs" />
+                                        <Image
+                                            width={100}
+                                            height={100}
+                                            src={currentAgent.signature_url}
+                                            alt="Signature"
+                                            className="max-w-xs" />
                                     ) : (
                                         <p className="text-sm text-gray-300">No signature available</p>
                                     )}
@@ -451,7 +459,12 @@ export default function AgentDashboard() {
                                             <div className="mt-2">
                                                 <p className="text-sm font-medium text-gray-400 mb-1">Signature</p>
                                                 {guarantor.signature_url ? (
-                                                    <img src={guarantor.signature_url} alt={`Guarantor ${index + 1} Signature`} className="max-w-xs" />
+                                                    <Image
+                                                        width={100}
+                                                        height={100} 
+                                                        src={guarantor.signature_url} 
+                                                        alt={`Guarantor ${index + 1} Signature`} 
+                                                        className="max-w-xs" />
                                                 ) : (
                                                     <p className="text-sm text-gray-300">No signature available</p>
                                                 )}
