@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { Profile } from '@/types';
 import { Edit, Trash, Eye } from 'lucide-react';
 
@@ -13,6 +14,7 @@ export function ProfilesTable({ profiles, onEdit, onDelete }: ProfilesTableProps
     const [currentPage, setCurrentPage] = useState(1);
     const [showViewModal, setShowViewModal] = useState(false);
     const [selectedProfile, setSelectedProfile] = useState<Profile | null>(null);
+    const [isImageLoading, setIsImageLoading] = useState(true);
     const rowsPerPage = 10;
 
     const filteredProfiles = profiles.filter(profile => {
@@ -41,6 +43,18 @@ export function ProfilesTable({ profiles, onEdit, onDelete }: ProfilesTableProps
     const handlePageChange = (page: number) => {
         setCurrentPage(page);
     };
+
+    useEffect(() => {
+        if (selectedProfile?.avatar_url) {
+            setIsImageLoading(true);
+            const img = new window.Image();
+            img.src = selectedProfile.avatar_url;
+            img.onload = () => setIsImageLoading(false);
+            img.onerror = () => setIsImageLoading(false);
+        } else {
+            setIsImageLoading(false);
+        }
+    }, [selectedProfile?.avatar_url]);
 
     return (
         <div className="space-y-4">
@@ -72,8 +86,7 @@ export function ProfilesTable({ profiles, onEdit, onDelete }: ProfilesTableProps
                             <tr key={profile.id} className="hover:bg-gray-700">
                                 <td className="px-6 py-4 whitespace-nowrap">
                                     {profile.avatar_url ? (
-                                        <div className="w-12 h-12 bg-gray-600 rounded-full" />
-                                        // <Image src={profile.avatar_url} alt="Avatar" width={32} height={32} className="rounded-full" />
+                                        <Image src={profile.avatar_url} alt="Avatar" width={48} height={48} className="rounded-full" />
                                     ) : (
                                         <div className="w-12 h-12 bg-gray-600 rounded-full" />
                                     )}
@@ -108,81 +121,138 @@ export function ProfilesTable({ profiles, onEdit, onDelete }: ProfilesTableProps
             </div>
 
             {showViewModal && selectedProfile && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                    <div className="bg-gray-800 p-6 rounded-lg max-w-2xl w-full max-h-[80vh] overflow-y-auto">
-                        <h2 className="text-xl font-bold mb-4">Profile Details</h2>
-                        <div className="space-y-4">
-                            <div className="flex items-center space-x-4">
-                                {selectedProfile.avatar_url ? (
-                                    <img src={selectedProfile.avatar_url} alt="Avatar" className="w-16 h-16 rounded-full" />
-                                ) : (
-                                    <div className="w-16 h-16 bg-gray-600 rounded-full" />
+                <div className="fixed inset-0 bg-[#000000aa] bg-opacity-50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-gray-900 text-white p-8 rounded-xl max-w-3xl w-full max-h-[85vh] overflow-y-auto shadow-2xl transform transition-all duration-300">
+                        <h2 className="text-2xl font-bold mb-6 text-cyan-300 border-b border-gray-700 pb-2">Profile Details</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {/* Profile Info Section */}
+                            <div className="space-y-4">
+                                <div className="flex items-center space-x-4">
+                                    {selectedProfile.avatar_url ? (
+                                        <div className="relative w-20 h-20">
+                                            {isImageLoading ? (
+                                                <div className="w-20 h-20 bg-gray-700 rounded-full animate-pulse" />
+                                            ) : (
+                                                <Image
+                                                    src={selectedProfile.avatar_url}
+                                                    alt="Avatar"
+                                                    width={80}
+                                                    height={80}
+                                                    className="rounded-full object-cover"
+                                                />
+                                            )}
+                                        </div>
+                                    ) : (
+                                        <div className="w-20 h-20 bg-gray-700 rounded-full animate-pulse flex items-center justify-center">
+                                            <span className="text-gray-500 text-sm">No Image</span>
+                                        </div>
+                                    )}
+                                    <div>
+                                        <p className="text-lg"><strong>Name:</strong> {selectedProfile.name || 'N/A'}</p>
+                                        <p><strong>Email:</strong> {selectedProfile.email}</p>
+                                        <p><strong>Role:</strong> {selectedProfile.role}</p>
+                                    </div>
+                                </div>
+                                <div className="space-y-2">
+                                    <p><strong>Phone:</strong> {selectedProfile.phone_number || 'N/A'}</p>
+                                    <p><strong>Gender:</strong> {selectedProfile.gender || 'N/A'}</p>
+                                    <p><strong>DOB:</strong> {selectedProfile.date_of_birth?.toLocaleDateString() || 'N/A'}</p>
+                                    <p><strong>Age:</strong> {selectedProfile.age || 'N/A'}</p>
+                                    <p><strong>Height:</strong> {selectedProfile.height ? `${selectedProfile.height} cm` : 'N/A'}</p>
+                                    <p><strong>Created At:</strong> {selectedProfile.created_at?.toLocaleDateString() || 'N/A'}</p>
+                                </div>
+                            </div>
+
+                            {/* Signature and Documents Section */}
+                            <div className="space-y-4">
+                                {selectedProfile.signature_url && (
+                                    <div>
+                                        <strong className="block mb-2">Signature:</strong>
+                                        <Image
+                                            src={selectedProfile.signature_url}
+                                            alt="Signature"
+                                            width={320}
+                                            height={160}
+                                            className="h-auto w-auto max-w-full rounded-md shadow-md"
+                                        />
+                                    </div>
                                 )}
                                 <div>
-                                    <p><strong>Name:</strong> {selectedProfile.name || 'N/A'}</p>
-                                    <p><strong>Email:</strong> {selectedProfile.email}</p>
-                                    <p><strong>Role:</strong> {selectedProfile.role}</p>
+                                    <strong className="block mb-2">Documents:</strong>
+                                    {(selectedProfile.documents_urls?.length ?? 0) > 0 ? (
+                                        <ul className="space-y-2">
+                                            {(selectedProfile.documents_urls ?? []).map((url, idx) => (
+                                                <li key={idx}>
+                                                    <a
+                                                        href={url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="text-cyan-400 hover:underline hover:text-cyan-300 transition-colors"
+                                                    >
+                                                        Document {idx + 1}
+                                                    </a>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    ) : (
+                                        <span className="text-gray-500">N/A</span>
+                                    )}
                                 </div>
                             </div>
-                            <p><strong>Phone:</strong> {selectedProfile.phone_number}</p>
-                            <p><strong>Gender:</strong> {selectedProfile.gender}</p>
-                            <p><strong>DOB:</strong> {selectedProfile.date_of_birth.toLocaleDateString()}</p>
-                            <p><strong>Age:</strong> {selectedProfile.age}</p>
-                            <p><strong>Height:</strong> {selectedProfile.height} cm</p>
-                            <p><strong>Created At:</strong> {selectedProfile.created_at.toLocaleDateString()}</p>
-                            {selectedProfile.signature_url && (
-                                <div>
-                                    <strong>Signature:</strong>
-                                    <img src={selectedProfile.signature_url} alt="Signature" className="max-w-xs" />
-                                </div>
-                            )}
-                            <div>
-                                <strong>Documents:</strong>
-                                {(selectedProfile.documents_urls?.length ?? 0) > 0 ? (
-                                    <ul>
-                                        {(selectedProfile.documents_urls ?? []).map((url, idx) => (
-                                            <li key={idx}>
-                                                <a href={url} target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:underline">Document {idx + 1}</a>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                ) : ' N/A'}
-                            </div>
-                            <div>
-                                <strong>Guarantors:</strong>
+
+                            {/* Guarantors Section */}
+                            <div className="col-span-1 md:col-span-2 space-y-4">
+                                <strong className="block text-lg">Guarantors:</strong>
                                 {(selectedProfile.guarantors?.length ?? 0) > 0 ? (
-                                    <ul>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         {(selectedProfile.guarantors ?? []).map((g, idx) => (
-                                            <li key={idx} className="mb-4">
-                                                <p><strong>Name:</strong> {g.name}</p>
-                                                <p><strong>Phone:</strong> {g.phone}</p>
+                                            <div key={idx} className="bg-gray-800 p-4 rounded-lg shadow-md">
+                                                <p><strong>Name:</strong> {g.name || 'N/A'}</p>
+                                                <p><strong>Phone:</strong> {g.phone || 'N/A'}</p>
                                                 {g.signature_url && (
-                                                    <div>
+                                                    <div className="mt-2">
                                                         <strong>Signature:</strong>
-                                                        <img src={g.signature_url} alt={`Guarantor ${idx + 1} Signature`} className="max-w-xs" />
+                                                        <Image
+                                                            src={g.signature_url}
+                                                            alt={`Guarantor ${idx + 1} Signature`}
+                                                            width={320}
+                                                            height={160}
+                                                            className="h-auto w-auto max-w-full rounded-md shadow-md"
+                                                        />
                                                     </div>
                                                 )}
-                                                <div>
+                                                <div className="mt-2">
                                                     <strong>Documents:</strong>
                                                     {(g.documents_urls?.length ?? 0) > 0 ? (
-                                                        <ul>
+                                                        <ul className="space-y-1">
                                                             {(g.documents_urls ?? []).map((url, i) => (
                                                                 <li key={i}>
-                                                                    <a href={url} target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:underline">Doc {i + 1}</a>
+                                                                    <a
+                                                                        href={url}
+                                                                        target="_blank"
+                                                                        rel="noopener noreferrer"
+                                                                        className="text-cyan-400 hover:underline hover:text-cyan-300 transition-colors"
+                                                                    >
+                                                                        Doc {i + 1}
+                                                                    </a>
                                                                 </li>
                                                             ))}
                                                         </ul>
-                                                    ) : ' N/A'}
+                                                    ) : (
+                                                        <span className="text-gray-500">N/A</span>
+                                                    )}
                                                 </div>
-                                            </li>
+                                            </div>
                                         ))}
-                                    </ul>
-                                ) : ' N/A'}
+                                    </div>
+                                ) : (
+                                    <span className="text-gray-500">N/A</span>
+                                )}
                             </div>
                         </div>
                         <button
                             onClick={() => setShowViewModal(false)}
-                            className="mt-4 bg-cyan-500 hover:bg-cyan-600 text-black px-4 py-2 rounded font-medium"
+                            className="mt-6 bg-cyan-500 hover:bg-cyan-600 float-right text-black px-4 py-2 rounded font-medium w-full md:w-auto"
                         >
                             Close
                         </button>
